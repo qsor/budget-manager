@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
-import { TransactionForm } from '../components/TransactionForm'
+import { TransactionForm } from '../TransactionForm'
 
 describe('TransactionForm', () => {
   it('calls onAdd with correct data on submit', () => {

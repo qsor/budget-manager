@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from 'react'
 import { useLocalStorage } from './hooks/useLocalStorage'
+import { useSettings } from './hooks/useSettings'
 import { TransactionForm } from './components/TransactionForm'
 import { TransactionList } from './components/TransactionList'
 import { Summary } from './components/Summary'
@@ -15,6 +16,9 @@ function App() {
   const [filter, setFilter] = useState({ type: 'all', category: 'all', search: '' })
   const [chartType, setChartType] = useState('expense')
   const [exportFormat, setExportFormat] = useState('csv')
+  // Настройки загружаются один раз на уровне приложения — классы тем/эффектов
+  // применяются к <html> сразу, а Settings использует те же значения из localStorage
+  const { settings } = useSettings()
 
   const addTransaction = useCallback((newTx) => {
     setTransactions((prev) => [newTx, ...prev])
@@ -31,10 +35,11 @@ function App() {
   }, [transactions, exportFormat])
 
   const filteredTransactions = useMemo(() => {
+    const query = filter.search.trim().toLowerCase()
     return transactions.filter((tx) => {
       const matchesType = filter.type === 'all' || tx.type === filter.type
       const matchesCategory = filter.category === 'all' || tx.category === filter.category
-      const matchesSearch = tx.description.toLowerCase().includes(filter.search.toLowerCase())
+      const matchesSearch = !query || (tx.description || '').toLowerCase().includes(query)
       return matchesType && matchesCategory && matchesSearch
     })
   }, [transactions, filter])
@@ -45,22 +50,23 @@ function App() {
     return { income, expense, balance: income - expense }
   }, [transactions])
 
-  const chartData = useMemo(() => 
-    transactions.filter(tx => tx.type === chartType), 
+  const chartData = useMemo(() =>
+    transactions.filter(tx => tx.type === chartType),
   [transactions, chartType])
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-[var(--border-color)] bg-[var(--bg-card)] sticky top-0 z-10">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <h1 className="text-xl font-bold tracking-tight truncate">Budget Manager</h1>
-            <nav className="flex gap-1 bg-[var(--bg-primary)] p-1 rounded-xl">
+          <div className="flex items-center justify-between gap-3 h-16">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight truncate">Budget Manager</h1>
+            <nav className="flex gap-1 bg-[var(--bg-primary)] p-1 rounded-xl flex-shrink-0">
               {['home', 'settings', 'docs'].map(tab => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${activeTab === tab ? 'bg-[var(--bg-card)] shadow-sm text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  aria-current={activeTab === tab ? 'page' : undefined}
+                  className={`px-2.5 sm:px-4 py-1.5 text-sm font-medium rounded-lg transition-colors ${activeTab === tab ? 'bg-[var(--bg-card)] shadow-sm text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                 >
                   {tab === 'home' ? 'Главная' : tab === 'settings' ? 'Настройки' : 'Документация'}
                 </button>
@@ -76,7 +82,7 @@ function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
               <div className="lg:col-span-8 space-y-6">
                 <TransactionForm onAdd={addTransaction} />
-                
+
                 <FilterBar
                   type={filter.type}
                   category={filter.category}
@@ -87,8 +93,12 @@ function App() {
                   onSearchChange={(e) => setFilter(prev => ({ ...prev, search: e.target.value }))}
                   onClear={() => setFilter({ type: 'all', category: 'all', search: '' })}
                 />
-                
-                <TransactionList transactions={filteredTransactions} onDelete={deleteTransaction} />
+
+                <TransactionList
+                  transactions={filteredTransactions}
+                  onDelete={deleteTransaction}
+                  precision={settings.precision}
+                />
               </div>
 
               <div className="lg:col-span-4 space-y-6">
@@ -96,15 +106,16 @@ function App() {
                   income={summary.income}
                   expense={summary.expense}
                   balance={summary.balance}
+                  precision={settings.precision}
                 />
-                
-                <div className="bg-[var(--bg-card)] p-4 rounded-2xl border border-[var(--border-color)]">
+
+                <div className="mirror-surface bg-[var(--bg-card)] p-4 rounded-2xl border border-[var(--border-color)]">
                   <div className="flex gap-2 mb-4">
                     {['expense', 'income'].map(type => (
                       <button
                         key={type}
                         onClick={() => setChartType(type)}
-                        className={`flex-1 py-2 text-sm font-medium rounded-xl transition-colors ${chartType === type ? 'bg-blue-600 text-white' : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:bg-[var(--border-color)]'}`}
+                        className={`flex-1 py-2 text-sm font-medium rounded-xl transition-colors ${chartType === type ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                       >
                         {type === 'expense' ? 'Расходы' : 'Доходы'}
                       </button>
@@ -113,13 +124,14 @@ function App() {
                   <TransactionChart transactions={chartData} chartType={chartType} />
                 </div>
 
-                <div className="bg-[var(--bg-card)] p-4 rounded-2xl border border-[var(--border-color)]">
+                <div className="mirror-surface bg-[var(--bg-card)] p-4 rounded-2xl border border-[var(--border-color)]">
                   <h3 className="text-sm font-medium mb-3 text-[var(--text-secondary)]">Экспорт данных</h3>
                   <div className="flex gap-2">
                     <select
                       value={exportFormat}
                       onChange={(e) => setExportFormat(e.target.value)}
-                      className="flex-1 border border-[var(--border-color)] rounded-xl px-3 py-2 bg-[var(--bg-primary)] text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                      className="flex-1 border border-[var(--border-color)] rounded-xl px-3 py-2 bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                      aria-label="Формат экспорта"
                     >
                       <option value="csv">CSV (Excel)</option>
                       <option value="json">JSON</option>
@@ -128,7 +140,7 @@ function App() {
                     <button
                       onClick={handleExport}
                       disabled={transactions.length === 0}
-                      className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors touch-active"
+                      className="px-4 py-2 bg-[var(--accent)] text-white text-sm font-medium rounded-xl hover:bg-[var(--accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors touch-active"
                     >
                       Скачать
                     </button>
@@ -140,13 +152,13 @@ function App() {
         )}
 
         {activeTab === 'settings' && (
-          <div className="px-4 sm:px-6 lg:px-8 py-8">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <Settings />
           </div>
         )}
 
         {activeTab === 'docs' && (
-          <div className="px-4 sm:px-6 lg:px-8 py-8">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <Documentation />
           </div>
         )}
@@ -154,8 +166,5 @@ function App() {
     </div>
   )
 }
-
-
-
 
 export default App

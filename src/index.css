@@ -13,14 +13,39 @@
   --accent-hover: #1d4ed8;
 }
 
+/* Черная тема (вместо серой темной) */
 .dark {
-  --bg-primary: #2c333f;
-  --bg-card: #3a4452;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --border-color: #475569;
+  --bg-primary: #000000;
+  --bg-card: #0d0d0d;
+  --text-primary: #f5f5f5;
+  --text-secondary: #9ca3af;
+  --border-color: #262626;
   --accent: #3b82f6;
   --accent-hover: #2563eb;
+}
+
+/* Зеркальный эффект в черной теме */
+.dark.mirror {
+  --bg-card: #101010;
+}
+.dark.mirror .mirror-surface {
+  position: relative;
+  overflow: hidden;
+}
+.dark.mirror .mirror-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 35%,
+    transparent 60%
+  );
+}
+.dark.mirror header {
+  box-shadow: 0 1px 24px rgba(255, 255, 255, 0.05);
 }
 
 @layer base {
@@ -31,7 +56,16 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
+}
+
+/* Отключение анимаций из настроек */
+.no-animations *,
+.no-animations *::before,
+.no-animations *::after {
+  transition: none !important;
+  animation: none !important;
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -40,7 +74,6 @@
   }
   .touch-active:active {
     transform: scale(0.96);
-    background-color: rgba(0, 0, 0, 0.08);
   }
   .touch-active:hover {
     transform: none;
@@ -66,4 +99,3 @@ input, select, button {
   scrollbar-width: thin;
   scrollbar-color: var(--border-color) transparent;
 }
-

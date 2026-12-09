@@ -32,7 +32,7 @@ export function Documentation() {
       <section className="bg-[var(--bg-card)] p-6 rounded-2xl border border-[var(--border-color)] space-y-4">
         <h3 className="text-lg font-semibold">Экспорт данных</h3>
         <p className="text-[var(--text-secondary)]">
-          В шапке приложения доступна кнопка экспорта. Нажмите на нее, выберите формат (CSV, JSON или TXT) и файл автоматически скачается. 
+          В блоке "Экспорт данных" под графиком выберите формат (CSV, JSON или TXT) и нажмите "Скачать" — файл сохранится автоматически. 
           CSV совместим с Excel, JSON подходит для разработчиков, TXT удобен для быстрого чтения.
         </p>
       </section>
@@ -40,7 +40,7 @@ export function Documentation() {
       <section className="bg-[var(--bg-card)] p-6 rounded-2xl border border-[var(--border-color)] space-y-4">
         <h3 className="text-lg font-semibold">Настройки и внешний вид</h3>
         <p className="text-[var(--text-secondary)]">
-          Во вкладке "Настройки" можно включить темную тему, сменить шрифт, отключить анимации или изменить точность отображения сумм. 
+          Во вкладке "Настройки" можно включить черную тему и зеркальный эффект (блики на карточках), сменить шрифт, отключить анимации или изменить точность отображения сумм. 
           Все изменения сохраняются локально и применяются мгновенно.
         </p>
       </section>

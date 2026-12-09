@@ -20,14 +20,14 @@ export function TransactionChart({ transactions, chartType }) {
 
   if (data.length === 0) {
     return (
-      <div className="bg-[var(--bg-card)] p-6 rounded-2xl border border-[var(--border-color)] text-center h-full flex items-center justify-center">
+      <div className="py-10 text-center">
         <p className="text-[var(--text-secondary)]">Нет данных для отображения</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-[var(--bg-card)] p-4 sm:p-6 rounded-2xl border border-[var(--border-color)] h-full flex flex-col">
+    <div className="h-full flex flex-col">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold">
           {chartType === 'income' ? 'Источники дохода' : 'Структура расходов'}
