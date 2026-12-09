@@ -2,7 +2,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { useRef } from 'react'
 import TransactionItem from './TransactionItem'
 
-export function TransactionList({ transactions, onDelete }) {
+export function TransactionList({ transactions, onDelete, precision = 2 }) {
   const parentRef = useRef()
 
   const rowVirtualizer = useVirtualizer({
@@ -13,13 +13,18 @@ export function TransactionList({ transactions, onDelete }) {
   })
 
   if (transactions.length === 0) {
-    return <p className="text-center text-gray-500 mt-4 py-8">Операций не найдено</p>
+    return (
+      <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border-color)] p-8 text-center">
+        <p className="text-[var(--text-secondary)]">Операций не найдено</p>
+        <p className="text-sm text-[var(--text-secondary)] mt-1">Добавьте первую операцию через форму выше</p>
+      </div>
+    )
   }
 
   return (
     <div
       ref={parentRef}
-      className="bg-white rounded-2xl shadow-sm border border-gray-100 p-2 max-h-96 overflow-auto"
+      className="mirror-surface bg-[var(--bg-card)] rounded-2xl border border-[var(--border-color)] p-2 max-h-96 overflow-auto custom-scrollbar"
     >
       <div
         style={{
@@ -43,7 +48,7 @@ export function TransactionList({ transactions, onDelete }) {
                 transform: `translateY(${virtualRow.start}px)`
               }}
             >
-              <TransactionItem transaction={tx} onDelete={onDelete} />
+              <TransactionItem transaction={tx} onDelete={onDelete} precision={precision} />
             </div>
           )
         })}

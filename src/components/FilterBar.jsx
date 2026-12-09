@@ -1,27 +1,34 @@
 import { CATEGORIES } from '../constants'
 
+const controlClass =
+  'flex-1 border border-[var(--border-color)] rounded-xl px-4 py-2.5 bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-blue-500 outline-none transition-all touch-active'
+
 export function FilterBar({ type, category, search, count, onTypeChange, onCategoryChange, onSearchChange, onClear }) {
   const hasActiveFilters = type !== 'all' || category !== 'all' || search.trim() !== ''
-  const currentCategories = type === 'income' ? CATEGORIES.income : CATEGORIES.expense
+  const currentCategories = type === 'all'
+    ? [...CATEGORIES.expense, ...CATEGORIES.income.filter(i => !CATEGORIES.expense.some(e => e.id === i.id))]
+    : type === 'income' ? CATEGORIES.income : CATEGORIES.expense
 
   return (
-    <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+    <div className="mirror-surface bg-[var(--bg-card)] p-4 rounded-2xl border border-[var(--border-color)]">
       <div className="flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row gap-3">
           <select
             value={type}
             onChange={onTypeChange}
-            className="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all touch-active"
+            className={controlClass}
+            aria-label="Фильтр по типу"
           >
             <option value="all">Все типы</option>
             <option value="income">Доходы</option>
             <option value="expense">Расходы</option>
           </select>
-          
+
           <select
             value={category}
             onChange={onCategoryChange}
-            className="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all touch-active"
+            className={controlClass}
+            aria-label="Фильтр по категории"
           >
             <option value="all">Все категории</option>
             {currentCategories.map(cat => (
@@ -29,26 +36,27 @@ export function FilterBar({ type, category, search, count, onTypeChange, onCateg
             ))}
           </select>
         </div>
-        
+
         <div className="flex gap-3">
           <input
             type="text"
             value={search}
             onChange={onSearchChange}
             placeholder="Поиск по описанию"
-            className="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none transition-all touch-active"
+            className={controlClass}
+            aria-label="Поиск по описанию"
           />
           {hasActiveFilters && (
             <button
               onClick={onClear}
-              className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-all text-sm font-medium touch-active whitespace-nowrap"
+              className="px-4 py-2.5 bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-color)] rounded-xl transition-all text-sm font-medium touch-active whitespace-nowrap"
             >
               Сбросить
             </button>
           )}
         </div>
-        
-        <div className="text-sm text-gray-500">
+
+        <div className="text-sm text-[var(--text-secondary)]">
           Найдено: {count}
         </div>
       </div>
