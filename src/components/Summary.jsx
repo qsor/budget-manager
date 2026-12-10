@@ -1,6 +1,8 @@
+import { memo } from 'react'
 import { formatCurrency } from '../utils/formatCurrency'
 
-export function Summary({ income, expense, balance, precision = 2 }) {
+// memo: карточка перерисовывается только при изменении своей транзакции
+export const Summary = memo(function Summary({ income, expense, balance, precision = 2 }) {
   const total = income + expense
   const incomePercent = total > 0 ? Math.round((income / total) * 100) : 0
   const expensePercent = total > 0 ? Math.round((expense / total) * 100) : 0
@@ -32,4 +34,4 @@ export function Summary({ income, expense, balance, precision = 2 }) {
       </div>
     </div>
   )
-}
+})

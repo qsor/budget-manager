@@ -1,11 +1,12 @@
+import { useMemo, memo } from 'react'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { CATEGORY_COLORS, CATEGORIES } from '../constants'
 import { formatCurrency } from '../utils/formatCurrency'
 
-export function TransactionChart({ transactions, chartType }) {
+export const TransactionChart = memo(function TransactionChart({ transactions, chartType }) {
   const categoryList = chartType === 'income' ? CATEGORIES.income : CATEGORIES.expense
   
-  const data = categoryList.map(cat => {
+  const data = useMemo(() => categoryList.map(cat => {
     const sum = transactions
       .filter(tx => tx.category === cat.id && tx.type === chartType)
       .reduce((acc, curr) => acc + curr.amount, 0)
@@ -14,9 +15,9 @@ export function TransactionChart({ transactions, chartType }) {
       value: sum, 
       color: CATEGORY_COLORS[cat.id] || CATEGORY_COLORS.other 
     }
-  }).filter(item => item.value > 0)
+  }).filter(item => item.value > 0), [categoryList, transactions, chartType])
 
-  const total = data.reduce((sum, item) => sum + item.value, 0)
+  const total = useMemo(() => data.reduce((sum, item) => sum + item.value, 0), [data])
 
   if (data.length === 0) {
     return (
@@ -78,4 +79,4 @@ export function TransactionChart({ transactions, chartType }) {
       </div>
     </div>
   )
-}
+})

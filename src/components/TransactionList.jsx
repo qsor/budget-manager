@@ -1,8 +1,9 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useRef } from 'react'
+import { useRef, memo } from 'react'
 import TransactionItem from './TransactionItem'
 
-export function TransactionList({ transactions, onDelete, precision = 2 }) {
+// memo: список перерисовывается только при изменении данных/колбэков
+export const TransactionList = memo(function TransactionList({ transactions, onDelete, precision = 2 }) {
   const parentRef = useRef()
 
   const rowVirtualizer = useVirtualizer({
@@ -55,4 +56,4 @@ export function TransactionList({ transactions, onDelete, precision = 2 }) {
       </div>
     </div>
   )
-}
+})
