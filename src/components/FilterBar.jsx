@@ -1,13 +1,18 @@
+import { memo, useMemo } from 'react'
 import { CATEGORIES } from '../constants'
 
 const controlClass =
-  'flex-1 border border-[var(--border-color)] rounded-xl px-4 py-2.5 bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-blue-500 outline-none transition-all touch-active'
+  'flex-1 border border-[var(--border-color)] rounded-xl px-4 py-2.5 bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:ring-2 focus:ring-blue-500 outline-none transition-all'
 
-export function FilterBar({ type, category, search, count, onTypeChange, onCategoryChange, onSearchChange, onClear }) {
+// memo + стабильные колбэки из App: панель фильтров не перерисовывается
+// при вводе в форму транзакций и наоборот
+export const FilterBar = memo(function FilterBar({ type, category, search, count, onTypeChange, onCategoryChange, onSearchChange, onClear }) {
   const hasActiveFilters = type !== 'all' || category !== 'all' || search.trim() !== ''
-  const currentCategories = type === 'all'
+
+  const currentCategories = useMemo(() => type === 'all'
     ? [...CATEGORIES.expense, ...CATEGORIES.income.filter(i => !CATEGORIES.expense.some(e => e.id === i.id))]
-    : type === 'income' ? CATEGORIES.income : CATEGORIES.expense
+    : type === 'income' ? CATEGORIES.income : CATEGORIES.expense,
+  [type])
 
   return (
     <div className="mirror-surface bg-[var(--bg-card)] p-4 rounded-2xl border border-[var(--border-color)]">
@@ -49,7 +54,7 @@ export function FilterBar({ type, category, search, count, onTypeChange, onCateg
           {hasActiveFilters && (
             <button
               onClick={onClear}
-              className="px-4 py-2.5 bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-color)] rounded-xl transition-all text-sm font-medium touch-active whitespace-nowrap"
+              className="btn border border-[var(--border-color)] px-4 py-2.5 text-sm text-[var(--text-secondary)] hover:!text-[var(--text-primary)] whitespace-nowrap"
             >
               Сбросить
             </button>
@@ -62,4 +67,4 @@ export function FilterBar({ type, category, search, count, onTypeChange, onCateg
       </div>
     </div>
   )
-}
+})

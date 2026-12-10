@@ -38,7 +38,7 @@ export function Documentation() {
       </section>
 
       <section className="bg-[var(--bg-card)] p-6 rounded-2xl border border-[var(--border-color)] space-y-4">
-        <h3 className="text-lg font-semibold">Настройки и внешний вид</h3>
+        <h3 className="text-lg font-semibold">Навигация и внешний вид</h3>
         <p className="text-[var(--text-secondary)]">
           Во вкладке "Настройки" можно включить черную тему и зеркальный эффект (блики на карточках), сменить шрифт, отключить анимации или изменить точность отображения сумм. 
           Все изменения сохраняются локально и применяются мгновенно.
